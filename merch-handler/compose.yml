@@ -6,6 +6,8 @@ services:
     container_name: merch-handler
     restart: unless-stopped
     env_file: .env
+    dns:
+      - 192.168.20.249
     networks:
       - traefik
       - merch
