@@ -37,3 +37,6 @@ networks:
   traefik:
     external: true
   merch:
+    ipam:
+      config:
+        - subnet: 172.30.50.0/24
