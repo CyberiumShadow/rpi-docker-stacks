@@ -64,9 +64,55 @@ services:
       - "flame.name=actual"
       - "flame.url=https://budget.cyberiumshadow.xyz"
 
+  actual-mcp:
+    image: ghcr.io/agigante80/actual-mcp-server:latest
+    container_name: actual-mcp
+    environment:
+      # Actual Budget
+      ACTUAL_SERVER_URL: http://actual_server:5006
+      ACTUAL_PASSWORD: ${ACTUAL_PASSWORD:?Required}
+      ACTUAL_BUDGET_SYNC_ID: ${ACTUAL_BUDGET_SYNC_ID:?Required}
+      # MCP server
+      NODE_ENV: production
+      MCP_BRIDGE_PORT: "3600"
+      MCP_BRIDGE_DATA_DIR: /app/data
+      MCP_BRIDGE_LOG_LEVEL: info
+      MCP_BRIDGE_PUBLIC_HOST: mcp-budget.cyberiumshadow.xyz
+      MCP_BRIDGE_PUBLIC_SCHEME: https
+      MCP_HTTP_PATH: /http
+      # Authentication
+      AUTH_PROVIDER: none
+      MCP_SSE_AUTHORIZATION: ${ACTUAL_MCP_TOKEN:?Required}
+      MCP_ALLOW_UNAUTHENTICATED: "false"
+      # Tool configuration
+      MCP_READ_ONLY: "true"
+      MCP_TOOL_SURFACE: compact
+      MCP_TOOLSETS: all
+    volumes:
+      - actual-mcp-data:/app/data
+      - actual-mcp-logs:/app/logs
+    dns:
+      - 192.168.20.249
+    networks:
+      - traefik
+      - actual
+    depends_on:
+      actual_server:
+        condition: service_healthy
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.actualmcp.entrypoints=websecure"
+      - "traefik.http.routers.actualmcp.rule=Host(`mcp-budget.cyberiumshadow.xyz`) && Path(`/http`)"
+      - "traefik.http.routers.actualmcp.tls=true"
+      - "traefik.http.services.actualmcp.loadbalancer.server.port=3600"
+      - "traefik.docker.network=traefik"
+
 volumes:
   actual-bench-data:
   actual:
+  actual-mcp-data:
+  actual-mcp-logs:
 
 networks:
   traefik:
